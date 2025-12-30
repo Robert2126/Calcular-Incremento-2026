@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación Salarial - PONAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'police-green': '#006847',
+                        'police-dark': '#004d35',
+                        'dark-bg': '#1a1a1a',
+                        'dark-card': '#2d2d2d',
+                        'dark-text': '#e5e7eb'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .police-green {
+            background-color: #006847;
+        }
+
+        .police-text {
+            color: #006847;
+        }
+
+        /* Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #006847;
+        }
+
+        .toggle-checkbox:checked+.toggle-label {
+            background-color: #006847;
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="min-h-screen py-2 sm:py-4 px-2 sm:px-4 flex flex-col items-center bg-gray-100 dark:bg-dark-bg transition-colors duration-300">
+
+    <!-- Configuración -->
+    <div
+        class="bg-white dark:bg-dark-card rounded-xl shadow-lg w-full max-w-6xl mb-4 overflow-hidden border border-gray-200 dark:border-gray-700 transition-colors duration-300">
+        <!-- Header Responsive -->
+        <div
+            class="police-green p-4 sm:p-5 text-white flex flex-col sm:flex-row items-center justify-between shadow-md gap-4 sm:gap-0 relative">
+
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
+                <div class="bg-white/10 p-2 rounded-full shrink-0">
+                    <!-- Icono reajustado a Escudo Policial -->
+                    <i class="fas fa-shield-alt text-xl sm:text-2xl"></i>
+                </div>
+                <div class="text-center sm:text-left">
+                    <!-- Título Fijo -->
+                    <h1 class="font-bold text-lg sm:text-xl leading-tight">Simulación Salarial</h1>
+                    <p class="text-xs opacity-90 tracking-wide">Cálculo porcentual sobre Asignación Básica</p>
+                </div>
+            </div>
+
+            <!-- Dark Mode Toggle (Absolute positioned on mobile or integrated) -->
+            <button onclick="toggleDarkMode()"
+                class="absolute top-4 right-4 sm:static text-white/80 hover:text-white transition-colors p-2 rounded-full hover:bg-white/10"
+                title="Alternar Modo Oscuro">
+                <i id="theme-icon" class="fas fa-moon text-xl"></i>
+            </button>
+
+            <div
+                class="text-center sm:text-right w-full sm:w-auto border-t sm:border-t-0 border-white/20 pt-2 sm:pt-0 hidden sm:block">
+                <p class="text-xs opacity-75">Regulación Vigente</p>
+                <p class="font-bold text-sm sm:text-base">2025 vs 2026</p>
+            </div>
+        </div>
+
+        <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Columna 1: Datos Básicos y Grado -->
+            <div
+                class="space-y-4 border-b md:border-b-0 md:border-r border-gray-100 dark:border-gray-700 pb-6 md:pb-0 md:pr-4">
+                <h3 class="text-gray-500 dark:text-gray-400 font-bold text-xs uppercase mb-2 flex items-center gap-2">
+                    <i class="fas fa-info-circle"></i> Información de Grado
+                </h3>
+
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-1">
+                        <i class="fas fa-user-shield mr-1 text-green-700 dark:text-green-500"></i> Grado
+                    </label>
+                    <select id="grado"
+                        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-3 focus:ring-2 focus:ring-green-600 outline-none shadow-sm transition bg-white dark:bg-gray-800 dark:text-gray-200 cursor-pointer text-base sm:text-sm">
+                        <option value="2495459" selected>Patrullero</option>
+                        <option value="3129510">Subintendente</option>
+                        <option value="3983235">Intendente</option>
+                        <option value="4196192">Intendente Jefe</option>
+                    </select>
+                </div>
+
+                <!-- Criterio Art. 9: Prima de Retorno -->
+                <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-100 dark:border-blue-800">
+                    <label class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-1">
+                        <i class="fas fa-hourglass-half mr-1 text-blue-700 dark:text-blue-400"></i> Prima Retorno (Años)
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="aniosGrado" value="1" min="0" max="30"
+                            class="w-20 border border-blue-200 dark:border-blue-700 rounded-lg p-2 text-base sm:text-sm focus:ring-2 focus:ring-blue-600 outline-none dark:bg-gray-800 dark:text-gray-200"
+                            oninput="actualizarPctRetorno()">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">años = <span id="lbl-prima-retorno"
+                                class="font-bold text-blue-800 dark:text-blue-300">1%</span></span>
+                    </div>
+                    <p class="text-xs text-blue-500 dark:text-blue-300 mt-1 italic">Calculado sobre el Básico</p>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-1">
+                        <i class="fas fa-percentage mr-1 text-green-700 dark:text-green-500"></i> Incremento 2026
+                    </label>
+                    <!-- Ajuste visual: Input Group con % al lado -->
+                    <div
+                        class="flex items-center border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus-within:ring-2 focus-within:ring-green-600 overflow-hidden bg-white dark:bg-gray-800">
+                        <input type="number" id="incremento" value="0" min="0" step="0.1"
+                            class="w-full p-3 outline-none text-right text-base sm:text-sm dark:bg-gray-800 dark:text-gray-200"
+                            placeholder="Ej: 5.5">
+                        <span
+                            class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-bold px-4 py-3 border-l border-gray-300 dark:border-gray-600 flex items-center justify-center">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna 2: Periodo, Obligaciones y Adicionales -->
+            <div
+                class="space-y-4 border-b md:border-b-0 md:border-r border-gray-100 dark:border-gray-700 pb-6 md:pb-0 md:pr-4">
+                <h3 class="text-gray-500 dark:text-gray-400 font-bold text-xs uppercase mb-2 flex items-center gap-2">
+                    <i class="fas fa-calendar-alt"></i> Periodo y Conceptos
+                </h3>
+
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-1">
+                        <i class="far fa-calendar-check mr-1 text-green-700 dark:text-green-500"></i> Mes de Pago
+                    </label>
+                    <select id="mesSelect" onchange="verificarMes()"
+                        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-3 focus:ring-2 focus:ring-green-600 outline-none shadow-sm bg-white dark:bg-gray-800 dark:text-gray-200 cursor-pointer text-base sm:text-sm">
+                        <option value="0">Enero</option>
+                        <option value="1">Febrero</option>
+                        <option value="2">Marzo</option>
+                        <option value="3">Abril</option>
+                        <option value="4">Mayo</option>
+                        <option value="5">Junio</option>
+                        <option value="6">Julio</option>
+                        <option value="7">Agosto</option>
+                        <option value="8">Septiembre</option>
+                        <option value="9">Octubre</option>
+                        <option value="10">Noviembre</option>
+                        <option value="11">Diciembre</option>
+                    </select>
+                </div>
+
+                <!-- Subsidio Familiar (Art. 16-18) -->
+                <div class="bg-gray-50 dark:bg-gray-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <label class="block text-gray-700 dark:text-gray-300 text-xs font-bold mb-1">
+                        <i class="fas fa-child mr-1"></i> Subsidio Familiar (Valor Fijo)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2 text-gray-400 font-bold text-xs">$</span>
+                        <input type="number" id="subsidioFamiliarMonto" value="0" min="0"
+                            class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 pl-6 text-base sm:text-sm outline-none focus:ring-1 focus:ring-green-500 dark:bg-gray-800 dark:text-gray-200"
+                            placeholder="Monto total">
+                    </div>
+                </div>
+
+                <!-- Otros Devengados Manuales -->
+                <div
+                    class="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-200 dark:border-green-800">
+                    <label class="block text-green-800 dark:text-green-400 text-xs font-bold mb-2">
+                        <i class="fas fa-plus-circle mr-1"></i> Otros Devengados (Manual)
+                    </label>
+                    <div class="space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="nombreDev1" placeholder="Ej: Prima Mando"
+                                class="border border-green-200 dark:border-green-800 rounded-lg p-2 text-xs w-full dark:bg-gray-800 dark:text-gray-200">
+                            <input type="number" id="valorDev1" placeholder="Valor"
+                                class="border border-green-200 dark:border-green-800 rounded-lg p-2 text-xs w-full dark:bg-gray-800 dark:text-gray-200">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="nombreDev2" placeholder="Ej: Bonificación"
+                                class="border border-green-200 dark:border-green-800 rounded-lg p-2 text-xs w-full dark:bg-gray-800 dark:text-gray-200">
+                            <input type="number" id="valorDev2" placeholder="Valor"
+                                class="border border-green-200 dark:border-green-800 rounded-lg p-2 text-xs w-full dark:bg-gray-800 dark:text-gray-200">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna 3: Primas Reglamentarias y Descuentos -->
+            <div class="flex flex-col justify-between space-y-4">
+                <h3 class="text-gray-500 dark:text-gray-400 font-bold text-xs uppercase mb-1 flex items-center gap-2">
+                    <i class="fas fa-calculator"></i> Primas y Descuentos
+                </h3>
+
+                <div
+                    class="grid grid-cols-1 gap-1 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
+
+                    <!-- Primas Porcentuales Fijas -->
+                    <div class="flex justify-between items-center p-1">
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Prima Nivel Ejecutivo</span>
+                        <span class="text-xs font-bold text-gray-800 dark:text-gray-200">20%</span>
+                    </div>
+                    <div class="flex justify-between items-center p-1 border-t border-gray-100 dark:border-gray-700">
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Bonif. Seguro Vida</span>
+                        <span class="text-xs font-bold text-gray-800 dark:text-gray-200">1%</span>
+                    </div>
+
+                    <div class="p-1 border-t border-gray-200 dark:border-gray-700 mt-1">
+                        <label class="block text-xs font-bold text-blue-700 dark:text-blue-400 mb-1">Bonif.
+                            Asistencia</label>
+                        <select id="tipoAsistencia"
+                            class="w-full border border-blue-200 dark:border-blue-800 rounded p-1.5 text-base sm:text-xs bg-white dark:bg-gray-800 dark:text-gray-200">
+                            <option value="0.35">35% (Completa)</option>
+                            <option value="0.105">30% del 35% (Reducida)</option>
+                            <option value="0">No Aplica</option>
+                        </select>
+                    </div>
+
+                    <!-- Extras -->
+                    <label
+                        class="flex items-center space-x-2 cursor-pointer hover:bg-white dark:hover:bg-gray-700 p-2 rounded transition mt-1 border border-transparent hover:border-gray-200 dark:hover:border-gray-600">
+                        <input type="checkbox" id="checkCarabinero" class="rounded text-green-700 h-4 w-4">
+                        <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">Prima Carabinero
+                            (5%)</span>
+                    </label>
+
+                    <label
+                        class="flex items-center space-x-2 cursor-pointer hover:bg-white dark:hover:bg-gray-700 p-2 rounded transition border border-transparent hover:border-gray-200 dark:hover:border-gray-600">
+                        <input type="checkbox" id="checkOrdenPublico" class="rounded text-green-700 h-4 w-4">
+                        <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">Prima Orden Público
+                            (15%)</span>
+                    </label>
+
+                    <div class="flex gap-2 mt-1">
+                        <label
+                            class="flex items-center space-x-1 cursor-pointer bg-white dark:bg-gray-800 px-2 py-1 rounded border border-gray-200 dark:border-gray-600 flex-1 justify-center">
+                            <input type="checkbox" id="checkPrimaVacaciones" class="h-3 w-3">
+                            <span class="text-xs dark:text-gray-300">Vacaciones</span>
+                        </label>
+                        <label
+                            class="flex items-center space-x-1 cursor-pointer bg-white dark:bg-gray-800 px-2 py-1 rounded border border-gray-200 dark:border-gray-600 flex-1 justify-center">
+                            <input type="checkbox" id="checkPrimaNavidad" class="h-3 w-3">
+                            <span class="text-xs dark:text-gray-300">Navidad</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Descuentos Manuales -->
+                <div class="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-100 dark:border-red-800">
+                    <label class="block text-red-800 dark:text-red-400 text-xs font-bold mb-2">Descuentos Varios</label>
+                    <div class="space-y-2">
+                        <input type="number" id="descBancos"
+                            class="w-full border border-red-100 dark:border-red-800 rounded-lg p-2 text-xs dark:bg-gray-800 dark:text-gray-200"
+                            placeholder="Bancos 1">
+                        <input type="number" id="descBancos2"
+                            class="w-full border border-red-100 dark:border-red-800 rounded-lg p-2 text-xs dark:bg-gray-800 dark:text-gray-200"
+                            placeholder="Bancos 2">
+                        <input type="number" id="descEmbargos"
+                            class="w-full border border-red-100 dark:border-red-800 rounded-lg p-2 text-xs dark:bg-gray-800 dark:text-gray-200"
+                            placeholder="Embargos">
+                    </div>
+                </div>
+
+                <!-- Retroactivo Toggle -->
+                <div class="flex items-center justify-between bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-lg border border-yellow-200 dark:border-yellow-800 cursor-pointer"
+                    onclick="document.getElementById('checkRetroactivo').click()">
+                    <span class="text-xs font-bold text-gray-700 dark:text-gray-300">Retroactivo</span>
+                    <input type="checkbox" id="checkRetroactivo"
+                        class="toggle-checkbox h-5 w-5 text-green-600 cursor-pointer" onclick="event.stopPropagation()">
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <button onclick="restablecerTodo()"
+                        class="w-full sm:w-1/3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold py-3.5 rounded-lg shadow hover:shadow-md transition transform active:scale-95 text-base flex justify-center items-center"
+                        title="Limpiar formulario">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button onclick="calcularComparativo()"
+                        class="w-full sm:w-2/3 police-green hover:bg-green-800 text-white font-bold py-3.5 rounded-lg shadow-lg hover:shadow-xl transition transform active:scale-95 flex items-center justify-center gap-2 text-base">
+                        <span>Calcular Nómina</span>
+                        <i class="fas fa-calculator"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resultados Comparativos -->
+    <div id="resultado" class="hidden w-full max-w-6xl animate-fade-in-up">
+
+        <!-- Tarjetas Resumen -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div
+                class="bg-white dark:bg-dark-card p-5 rounded-lg shadow border-l-4 border-gray-400 dark:border-gray-600">
+                <p class="text-xs text-gray-500 dark:text-gray-400 uppercase font-bold">Total Neto 2025</p>
+                <p class="text-2xl font-bold text-gray-700 dark:text-gray-200 truncate" id="card-neto-2025">$0</p>
+            </div>
+            <div
+                class="bg-white dark:bg-dark-card p-5 rounded-lg shadow border-l-4 border-green-600 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-2 opacity-10"><i
+                        class="fas fa-money-bill-wave text-4xl text-green-800 dark:text-green-500"></i></div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 uppercase font-bold">Total Neto 2026 (Proyectado)</p>
+                <p class="text-2xl font-bold text-green-700 dark:text-green-400 truncate" id="card-neto-2026">$0</p>
+            </div>
+            <div
+                class="bg-green-100 dark:bg-green-900/30 p-5 rounded-lg shadow border border-green-200 dark:border-green-800">
+                <p class="text-xs text-green-800 dark:text-green-300 uppercase font-bold">Diferencia Total</p>
+                <p class="text-2xl font-bold text-green-800 dark:text-green-300 truncate" id="card-diferencia">$0</p>
+            </div>
+        </div>
+
+        <!-- Tabla Detallada -->
+        <div
+            class="bg-white dark:bg-dark-card shadow-xl rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+            <div class="bg-gray-800 dark:bg-gray-900 text-white p-4 flex justify-between items-center">
+                <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                    <i class="fas fa-file-invoice-dollar"></i> <span class="hidden sm:inline">Detalle de Nómina -</span>
+                    <span id="lbl-mes" class="text-green-400 font-bold">Mes</span>
+                </h3>
+                <span class="text-xs sm:text-sm bg-gray-700 px-3 py-1 rounded-full border border-gray-600">COP</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left min-w-[600px]">
+                    <thead
+                        class="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 uppercase font-bold border-b border-gray-300 dark:border-gray-700">
+                        <tr>
+                            <th class="px-2 sm:px-6 py-4 w-1/3">Concepto</th>
+                            <th class="px-2 sm:px-6 py-4 text-right bg-gray-50 dark:bg-gray-700/50 w-1/5">Año 2025</th>
+                            <th
+                                class="px-2 sm:px-6 py-4 text-right bg-green-50 dark:bg-green-900/20 text-green-900 dark:text-green-400 border-l border-green-100 dark:border-green-800 w-1/5">
+                                Año 2026</th>
+                            <th class="px-2 sm:px-6 py-4 text-right w-1/5 dark:text-gray-300">Dif.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-body" class="divide-y divide-gray-100 dark:divide-gray-700">
+                        <!-- JS Insertará filas aquí -->
+                    </tbody>
+                    <tfoot
+                        class="bg-gray-50 dark:bg-gray-800 font-bold text-gray-800 dark:text-gray-200 border-t-2 border-gray-200 dark:border-gray-700">
+                        <tr class="bg-gray-800 dark:bg-gray-900 text-white text-sm sm:text-base">
+                            <td class="px-4 sm:px-6 py-4 text-right uppercase">Neto a Pagar</td>
+                            <td class="px-4 sm:px-6 py-4 text-right font-normal text-gray-300" id="ft-neto-2025"></td>
+                            <td class="px-4 sm:px-6 py-4 text-right text-green-400 border-l border-gray-600 font-bold text-lg"
+                                id="ft-neto-2026"></td>
+                            <td class="px-4 sm:px-6 py-4 text-right font-bold text-green-400 bg-gray-700 dark:bg-gray-800"
+                                id="ft-neto-diff"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disclaimer Note -->
+    <div
+        class="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-center animate-fade-in-up delay-100 w-full max-w-6xl">
+        <p class="text-xs sm:text-sm text-yellow-800 dark:text-yellow-400 font-medium">
+            <i class="fas fa-exclamation-triangle mr-2"></i>
+            Nota: Estos datos son una estimación a la proyección de aumento salarial 2026, información sujeta a cambios.
+        </p>
+    </div>
+
+    <script>
+        const formatter = new Intl.NumberFormat('es-CO', {
+            style: 'currency',
+            currency: 'COP',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        });
+
+        // Dark Mode Logic
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            const icon = document.getElementById('theme-icon');
+
+            if (isDark) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Initialize Theme
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            document.getElementById('theme-icon').classList.remove('fa-moon');
+            document.getElementById('theme-icon').classList.add('fa-sun');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        const mesesNombres = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+        function actualizarPctRetorno() {
+            const anios = parseInt(document.getElementById('aniosGrado').value) || 0;
+            let pct = anios;
+            document.getElementById('lbl-prima-retorno').textContent = pct + "%";
+        }
+
+        function verificarMes() {
+            const mesIndex = parseInt(document.getElementById('mesSelect').value);
+            const checkNavidad = document.getElementById('checkPrimaNavidad');
+            if (mesIndex === 11) checkNavidad.checked = true;
+            else checkNavidad.checked = false;
+        }
+
+        function restablecerTodo() {
+            // Reset Selects
+            document.getElementById('grado').value = "2495459";
+            document.getElementById('mesSelect').value = "0";
+            document.getElementById('tipoAsistencia').value = "0.35";
+
+            // Reset Inputs Numericos
+            document.getElementById('aniosGrado').value = "1";
+            document.getElementById('incremento').value = "0";
+            document.getElementById('subsidioFamiliarMonto').value = "";
+
+            // Reset Manuales
+            document.getElementById('nombreDev1').value = "";
+            document.getElementById('valorDev1').value = "";
+            document.getElementById('nombreDev2').value = "";
+            document.getElementById('valorDev2').value = "";
+
+            document.getElementById('descBancos').value = "";
+            document.getElementById('descBancos2').value = "";
+            document.getElementById('descEmbargos').value = "";
+
+            // Reset Checkboxes
+            document.getElementById('checkCarabinero').checked = false;
+            document.getElementById('checkOrdenPublico').checked = false;
+            document.getElementById('checkPrimaVacaciones').checked = false;
+            document.getElementById('checkPrimaNavidad').checked = false;
+            document.getElementById('checkRetroactivo').checked = false;
+
+            // UI Updates
+            actualizarPctRetorno();
+            document.getElementById('resultado').classList.add('hidden');
+
+            // Scroll to top smooth
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function generarFila(concepto, val2025, val2026, esDeduccion = false, estiloEspecial = "") {
+            const diff = val2026 - val2025;
+            const sign = diff >= 0 ? '+' : '';
+            const colorDiff = diff > 0 ? (esDeduccion ? 'text-red-600 dark:text-red-400 font-bold' : 'text-green-600 dark:text-green-400 font-bold bg-green-50 dark:bg-green-900/20') : 'text-gray-400';
+
+            const colorVal25 = esDeduccion ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400';
+            const colorVal26 = esDeduccion ? 'text-red-700 dark:text-red-300 font-bold' : 'text-green-900 dark:text-green-300 font-medium';
+            const bgVal26 = esDeduccion ? 'bg-red-50 dark:bg-red-900/10 border-red-100 dark:border-red-800' : 'bg-green-50/30 dark:bg-green-900/10 border-green-100 dark:border-green-800';
+
+            if (val2025 === 0 && val2026 === 0) return '';
+
+            return `
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors ${estiloEspecial}">
+                    <td class="px-4 sm:px-6 py-3 font-medium text-gray-700 dark:text-gray-300 text-xs sm:text-sm whitespace-normal break-words">${concepto}</td>
+                    <td class="px-4 sm:px-6 py-3 text-right text-xs sm:text-sm ${colorVal25}">${formatter.format(val2025)}</td>
+                    <td class="px-4 sm:px-6 py-3 text-right text-xs sm:text-sm ${colorVal26} border-l border-gray-100 dark:border-gray-700 ${bgVal26}">${formatter.format(val2026)}</td>
+                    <td class="px-4 sm:px-6 py-3 text-right text-xs ${colorDiff}">
+                        ${diff !== 0 ? `<span class="px-1 sm:px-2 py-0.5 sm:py-1 rounded ${!esDeduccion && diff > 0 ? 'bg-green-100 dark:bg-green-900/30' : ''}">${sign}${formatter.format(diff)}</span>` : '-'}
+                    </td>
+                </tr>
+            `;
+        }
+        function calcularPrimaVacacionesCompleja(basico, pctRetorno, pctAlim) {
+            const vRetorno = basico * pctRetorno;
+            const vAlim = basico * pctAlim;
+            const baseServicio = basico + vRetorno + vAlim;
+            const vPrimaServicio = baseServicio * 0.5;
+            const baseVacaciones = basico + vRetorno + vAlim + (vPrimaServicio / 12);
+            const vPrimaVacaciones = baseVacaciones * 0.5;
+            return vPrimaVacaciones;
+        }
+
+        function calcularComparativo() {
+            // Entradas
+            const basico2025 = parseFloat(document.getElementById('grado').value);
+            const pctIncremento = parseFloat(document.getElementById('incremento').value) || 0;
+            const mesIndex = parseInt(document.getElementById('mesSelect').value);
+            const mesNombre = mesesNombres[mesIndex];
+
+            const subFamiliarMonto = parseFloat(document.getElementById('subsidioFamiliarMonto').value) || 0;
+
+            const dBancos = parseFloat(document.getElementById('descBancos').value) || 0;
+            const dBancos2 = parseFloat(document.getElementById('descBancos2').value) || 0;
+            const dEmbargos = parseFloat(document.getElementById('descEmbargos').value) || 0;
+
+            const factorAsistencia = parseFloat(document.getElementById('tipoAsistencia').value);
+            const incCarabinero = document.getElementById('checkCarabinero').checked;
+            const incOrdenPublico = document.getElementById('checkOrdenPublico').checked;
+            const incVacaciones = document.getElementById('checkPrimaVacaciones').checked;
+            const incNavidad = document.getElementById('checkPrimaNavidad').checked;
+            const incRetroactivo = document.getElementById('checkRetroactivo').checked;
+
+            const anios = parseInt(document.getElementById('aniosGrado').value) || 0;
+            const pctRetorno = anios / 100;
+
+            // AJUSTE ESPECÍFICO PARA PATRULLERO Y OTROS GRADOS
+            const esPatrullero = basico2025 === 2495459;
+            const esIntendenteJefe = basico2025 === 4196192;
+
+            // % Alimentación: Ajustado para que el monto coincida con el fijo de ley aprox.
+            let pctAlimentacion = 0.03;
+            if (esPatrullero) pctAlimentacion = 0.0375;
+            else if (esIntendenteJefe) pctAlimentacion = 0.0223;
+            else pctAlimentacion = 0.03;
+
+            // Manuales
+            const nDev1 = document.getElementById('nombreDev1').value;
+            const vDev1 = parseFloat(document.getElementById('valorDev1').value) || 0;
+            const nDev2 = document.getElementById('nombreDev2').value;
+            const vDev2 = parseFloat(document.getElementById('valorDev2').value) || 0;
+
+            const basico2026 = basico2025 * (1 + (pctIncremento / 100));
+
+            const p = {
+                alim: pctAlimentacion,
+                segVidaDev: 0.01,       // 1% Básico (Estandar)
+                primaNivel: 0.20,       // 20% Básico (Estandar)
+                primaRetorno: pctRetorno,
+                carabinero: 0.05,
+                ordenPublico: 0.15,
+                cajaRetiro: 0.05,
+                sanidad: 0.04,
+                dibie: 0.001,
+                segVidaDed: 0.01
+            };
+
+            function calcularDevengadoMensual(base) {
+                let total = base;
+                total += base * p.alim;
+                total += base * p.segVidaDev;
+                total += base * p.primaNivel;
+                total += base * p.primaRetorno;
+                total += base * factorAsistencia;
+
+                if (incOrdenPublico) total += base * p.ordenPublico;
+                if (incCarabinero) total += base * p.carabinero;
+                total += subFamiliarMonto;
+                // Sumar manuales
+                total += vDev1 + vDev2;
+                return total;
+            }
+
+            function calcularDeducidoMensual(base) {
+                let total = 0;
+                total += base * p.cajaRetiro;
+                total += base * p.sanidad;
+                total += base * p.dibie;
+                total += base * p.segVidaDed;
+                return total;
+            }
+
+            const devRecurrente25 = calcularDevengadoMensual(basico2025);
+            const devRecurrente26 = calcularDevengadoMensual(basico2026);
+            const dedRecurrente25 = calcularDeducidoMensual(basico2025);
+            const dedRecurrente26 = calcularDeducidoMensual(basico2026);
+
+            // Cálculos Prima Vacaciones Art 14
+            const valVacaciones25 = calcularPrimaVacacionesCompleja(basico2025, pctRetorno, pctAlimentacion);
+            const valVacaciones26 = calcularPrimaVacacionesCompleja(basico2026, pctRetorno, pctAlimentacion);
+
+            // Construir Filas
+            const lblAlim = `Subsidio Alimentación (${(pctAlimentacion * 100).toFixed(2)}%)`;
+            const lblRetorno = `Prima Retorno Exp. (${(pctRetorno * 100).toFixed(0)}% por ${anios} años)`;
+
+            const data = [
+                { label: 'Sueldo Básico', v25: basico2025, v26: basico2026 },
+                { label: lblAlim, v25: basico2025 * p.alim, v26: basico2026 * p.alim },
+                { label: 'Bonif. Seguro Vida (1%)', v25: basico2025 * p.segVidaDev, v26: basico2026 * p.segVidaDev },
+                { label: 'Prima Nivel Ejecutivo (20%)', v25: basico2025 * p.primaNivel, v26: basico2026 * p.primaNivel },
+                { label: lblRetorno, v25: basico2025 * p.primaRetorno, v26: basico2026 * p.primaRetorno }
+            ];
+
+            if (factorAsistencia > 0) {
+                let txt = factorAsistencia === 0.35 ? "Bonif. Asistencia (35%)" : "Bonif. Asistencia (30% del 35%)";
+                data.push({ label: txt, v25: basico2025 * factorAsistencia, v26: basico2026 * factorAsistencia, special: 'text-blue-600 dark:text-blue-400' });
+            }
+
+            if (subFamiliarMonto > 0) {
+                data.push({ label: 'Subsidio Familiar (Art. 16)', v25: subFamiliarMonto, v26: subFamiliarMonto, special: 'text-purple-600 dark:text-purple-400' });
+            }
+
+            if (incCarabinero) {
+                data.push({ label: 'Prima Carabinero (5%)', v25: basico2025 * p.carabinero, v26: basico2026 * p.carabinero });
+            }
+            if (incOrdenPublico) {
+                data.push({ label: 'Prima Orden Público (15%)', v25: basico2025 * p.ordenPublico, v26: basico2026 * p.ordenPublico });
+            }
+
+            // Devengados Manuales
+            if (vDev1 > 0) data.push({ label: nDev1 || 'Otros Devengados 1', v25: vDev1, v26: vDev1, special: 'font-semibold text-gray-800 dark:text-gray-200' });
+            if (vDev2 > 0) data.push({ label: nDev2 || 'Otros Devengados 2', v25: vDev2, v26: vDev2, special: 'font-semibold text-gray-800 dark:text-gray-200' });
+
+            // Retroactivo
+            if (incRetroactivo && mesIndex > 0) {
+                const mesesRetro = mesIndex;
+                const diffDev = devRecurrente26 - devRecurrente25;
+                const diffDed = dedRecurrente26 - dedRecurrente25;
+
+                data.push({
+                    label: `Retroactivo (Ene - ${mesesNombres[mesIndex - 1]})`,
+                    v25: 0, v26: diffDev * mesesRetro,
+                    special: 'bg-yellow-50 dark:bg-yellow-900/30 font-bold text-yellow-800 dark:text-yellow-400'
+                });
+            }
+
+            if (incVacaciones) {
+                data.push({ label: 'Prima de Vacaciones (Art. 12/14)', v25: valVacaciones25, v26: valVacaciones26, special: 'italic text-green-700 dark:text-green-400 font-semibold' });
+            }
+            if (incNavidad) {
+                data.push({ label: 'Prima de Navidad (100%)', v25: basico2025, v26: basico2026, special: 'font-bold' });
+            }
+
+            const deds = [
+                { label: 'Caja Sueldos Retiro (5%)', v25: basico2025 * p.cajaRetiro, v26: basico2026 * p.cajaRetiro },
+                { label: 'Sanidad Policía (4%)', v25: basico2025 * p.sanidad, v26: basico2026 * p.sanidad },
+                { label: 'Aux. Mutuo DIBIE (0.1%)', v25: basico2025 * p.dibie, v26: basico2026 * p.dibie },
+                { label: 'Seguro Vida (1%)', v25: basico2025 * p.segVidaDed, v26: basico2026 * p.segVidaDed }
+            ];
+
+            if (incRetroactivo && mesIndex > 0) {
+                const diffDed = dedRecurrente26 - dedRecurrente25;
+                deds.push({ label: 'Ajuste Salud Retroactivo', v25: 0, v26: diffDed * mesIndex, special: 'text-red-800 dark:text-red-400' });
+            }
+
+            if (dBancos > 0) deds.push({ label: 'Desc. Bancos 1', v25: dBancos, v26: dBancos });
+            if (dBancos2 > 0) deds.push({ label: 'Desc. Bancos 2', v25: dBancos2, v26: dBancos2 });
+            if (dEmbargos > 0) deds.push({ label: 'Desc. Embargos', v25: dEmbargos, v26: dEmbargos });
+
+            let html = `<tr class="bg-gray-100 dark:bg-gray-800"><td colspan="4" class="px-4 sm:px-6 py-2 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Devengados</td></tr>`;
+            let tDev25 = 0, tDev26 = 0, tDed25 = 0, tDed26 = 0;
+
+            data.forEach(d => {
+                html += generarFila(d.label, d.v25, d.v26, false, d.special || '');
+                tDev25 += d.v25; tDev26 += d.v26;
+            });
+
+            html += `<tr class="bg-gray-100 dark:bg-gray-800"><td colspan="4" class="px-4 sm:px-6 py-2 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mt-4">Deducidos</td></tr>`;
+            deds.forEach(d => {
+                html += generarFila(d.label, d.v25, d.v26, true, d.special || '');
+                tDed25 += d.v25; tDed26 += d.v26;
+            });
+
+            document.getElementById('tabla-body').innerHTML = html;
+
+            const neto25 = tDev25 - tDed25;
+            const neto26 = tDev26 - tDed26;
+
+            document.getElementById('ft-neto-2025').textContent = formatter.format(neto25);
+            document.getElementById('ft-neto-2026').textContent = formatter.format(neto26);
+            document.getElementById('ft-neto-diff').textContent = "+" + formatter.format(neto26 - neto25);
+
+            document.getElementById('card-neto-2025').textContent = formatter.format(neto25);
+            document.getElementById('card-neto-2026').textContent = formatter.format(neto26);
+            document.getElementById('card-diferencia').textContent = "+" + formatter.format(neto26 - neto25);
+
+            document.getElementById('lbl-mes').textContent = mesNombre;
+            document.getElementById('resultado').classList.remove('hidden');
+        }
+
+        actualizarPctRetorno();
+        // Removed dynamic title update function call
+    </script>
+</body>
+
+</html>

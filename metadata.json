@@ -1,0 +1,5 @@
+{
+  "name": "Simulador Salarial PONAL",
+  "description": "Herramienta de proyección y comparación salarial para la Policía Nacional de Colombia (Decreto 1029/94).",
+  "requestFramePermissions": []
+}
